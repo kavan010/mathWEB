@@ -10,6 +10,7 @@ export function generateStaticParams() {
   return [
     ...courses.flatMap((c) => c.units.map((u) => ({ course: c.id, unit: `unit-${u.n}` }))),
     { course: "mcv4u", unit: "ap" },
+    ...courses.map((c) => ({ course: c.id, unit: "final-exam" })),
     ...college.units.map((u) => ({ course: "college", unit: `unit-${u.n}` })),
   ];
 }
@@ -19,6 +20,7 @@ const num = (unit: string) => Number(unit.replace("unit-", ""));
 export async function generateMetadata({ params }: { params: Promise<{ course: string; unit: string }> }) {
   const { course, unit } = await params;
   if (unit === "ap") return { title: "Advanced Placement | math" };
+  if (unit === "final-exam") return { title: "Final Exam Questions | math" };
   const u = course === "college" ? college.units.find((x) => x.n === num(unit)) : courses.find((c) => c.id === course)?.units.find((x) => x.n === num(unit));
   return { title: u ? `Unit ${u.n}: ${u.title} | math` : "math" };
 }
@@ -52,6 +54,16 @@ export default async function UnitPage({ params }: { params: Promise<{ course: s
         <h1>{AP.title}</h1>
         <p className="tagline">{AP.tagline}</p>
         <Memes memes={AP.memes} />
+      </div>
+    );
+  }
+
+  if (unit === "final-exam" && courses.some((c) => c.id === course)) {
+    return (
+      <div className="page final-exam">
+        <h1>You thought children</h1>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/memes/cat-laughing.png" alt="Cat pointing and laughing" />
       </div>
     );
   }
